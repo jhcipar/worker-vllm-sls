@@ -1,0 +1,5 @@
+FROM python:3.12-slim-bookworm
+RUN pip install --no-cache-dir runpod
+RUN python -c 'import os,pathlib,hashlib,json; p=pathlib.Path("/smoke-payload"); p.mkdir(); hashes={}; [(p.joinpath(str(i)).write_bytes(data), hashes.update({str(i):hashlib.sha256(data).hexdigest()})) for i in range(32) for data in [os.urandom(4*1024*1024)]]; p.joinpath("hashes.json").write_text(json.dumps(hashes))'
+COPY soci_cpu_smoke.py /soci_cpu_smoke.py
+CMD ["python", "-u", "/soci_cpu_smoke.py"]
